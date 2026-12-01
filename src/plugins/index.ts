@@ -3,16 +3,18 @@ import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
-import type { Plugin } from 'payload'
+import type { FilterOptions, Plugin } from 'payload'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
+import { getUserTenantIDs } from '@payloadcms/plugin-multi-tenant/utilities'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import type { Config, Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
+import { isUser } from '@/access/authenticated'
 import { isSuperAdmin, isSuperAdminAccess } from '@/access/isSuperAdmin'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
@@ -23,6 +25,15 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
   const url = getServerSideURL()
 
   return doc?.slug ? `${url}/${doc.slug}` : url
+}
+
+// The plugin's default filter limits the "Assigned Tenant" picker to the user's own tenants
+// array, even for users with access to all tenants. Super-admins must be able to assign any
+// tenant; everyone else keeps the plugin's behaviour.
+const tenantFieldFilterOptions: FilterOptions = ({ req }) => {
+  if (isSuperAdmin(req.user)) return true
+  const tenantIDs = isUser(req.user) ? getUserTenantIDs(req.user) : []
+  return tenantIDs.length > 0 ? { id: { in: tenantIDs } } : true
 }
 
 export const plugins: Plugin[] = [
@@ -98,16 +109,19 @@ export const plugins: Plugin[] = [
       pages: {
         tenantFieldOverrides: {
           admin: { disableListColumn: false, disableListFilter: false },
+          filterOptions: tenantFieldFilterOptions,
         },
       },
       posts: {
         tenantFieldOverrides: {
           admin: { disableListColumn: false, disableListFilter: false },
+          filterOptions: tenantFieldFilterOptions,
         },
       },
       vacancies: {
         tenantFieldOverrides: {
           admin: { disableListColumn: false, disableListFilter: false },
+          filterOptions: tenantFieldFilterOptions,
         },
       },
 
@@ -127,6 +141,10 @@ export const plugins: Plugin[] = [
       // Forms and submissions — scoped per tenant
       forms: {},
       'form-submissions': {},
+    },
+    // Collections with their own tenantFieldOverrides replace this, so they set filterOptions too.
+    tenantField: {
+      filterOptions: tenantFieldFilterOptions,
     },
     tenantsArrayField: {
       includeDefaultField: false,

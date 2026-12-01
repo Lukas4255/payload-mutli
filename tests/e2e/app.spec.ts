@@ -279,6 +279,79 @@ test('shows tenant departments in the contact drawer', async ({ browser, request
   await publicContext.close()
 })
 
+// Relies on the super-admin and demo tenant created by the onboarding test above.
+// A super-admin who is also a member of one tenant must still be offered every tenant in the
+// "Assigned Tenant" picker, both on collections with their own tenant field overrides (pages)
+// and on collections using the root tenant field config (media).
+test('lets a super-admin assign tenants outside their own memberships', async ({ page }) => {
+  const { request } = page
+  const login = await request.post('/api/users/login', {
+    data: { email: adminEmail, password: adminPassword },
+  })
+  expect(login.ok(), await login.text()).toBeTruthy()
+  const { token, user } = await login.json()
+  const headers = { Authorization: `JWT ${token}` }
+
+  const findTenantID = async (slug: string) => {
+    const response = await request.get('/api/tenants', {
+      headers,
+      params: { depth: '0', limit: '1', 'where[slug][equals]': slug },
+    })
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).docs[0]?.id as number | undefined
+  }
+
+  const demoTenantID = await findTenantID('demo')
+  expect(demoTenantID, 'Seeded demo tenant not found').toBeTruthy()
+
+  let otherTenantID = await findTenantID('playwright-other')
+  if (!otherTenantID) {
+    const created = await request.post('/api/tenants', {
+      headers,
+      data: { name: 'Playwright Other', slug: 'playwright-other', domain: 'other.example.test' },
+    })
+    expect(created.status(), await created.text()).toBe(201)
+    otherTenantID = (await created.json()).doc.id
+  }
+
+  const setMemberships = async (tenants: { tenant: number; roles: string[] }[]) => {
+    const response = await request.patch(`/api/users/${user.id}`, { headers, data: { tenants } })
+    expect(response.ok(), await response.text()).toBeTruthy()
+  }
+
+  await setMemberships([{ tenant: demoTenantID!, roles: ['tenant-admin'] }])
+
+  try {
+    const actionTimeout = { timeout: 15000 }
+
+    for (const collection of ['pages', 'media']) {
+      // Login sets a tenant cookie for the host; without it nothing is preselected
+      await page.context().clearCookies({ name: 'payload-tenant' })
+      await page.goto(`/admin/collections/${collection}/create`)
+
+      // The modal opens by itself when no tenant is selected yet. Pages autosave a draft with
+      // the user's first tenant instead, so there it is opened from the document menu.
+      const modal = page.locator('.assign-tenant-field-modal')
+      const openedByItself = await modal
+        .waitFor({ state: 'visible', timeout: 5000 })
+        .then(() => true, () => false)
+
+      if (!openedByItself) {
+        await page.locator('.doc-controls__popup .popup-button').click(actionTimeout)
+        await page
+          .getByRole('button', { name: /^(assign tenant|toewijzen tenant)$/i })
+          .click(actionTimeout)
+        await expect(modal).toBeVisible()
+      }
+
+      await modal.locator('.rs__control').click(actionTimeout)
+      await expect(page.locator('.rs__option', { hasText: 'Playwright Other' })).toBeVisible()
+    }
+  } finally {
+    await setMemberships([])
+  }
+})
+
 test('redirects www hosts to their apex domain', async ({ request }) => {
   const response = await request.get('/posts?page=2', {
     headers: { host: 'www.example-tenant.nl' },
