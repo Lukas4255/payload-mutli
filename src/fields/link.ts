@@ -118,7 +118,6 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
         { label: 'Archive', value: 'archive' },
         { label: 'Call to Action', value: 'cta' },
         { label: 'Content', value: 'content' },
-        { label: 'Form', value: 'formBlock' },
         { label: 'Media', value: 'mediaBlock' },
         { label: 'Vacancies', value: 'vacanciesBlock' },
         { label: 'USP', value: 'uspBlock' },

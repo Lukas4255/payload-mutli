@@ -4,7 +4,6 @@ import path from 'path'
 import { promises as fs } from 'fs'
 import { fileURLToPath } from 'url'
 
-import { contactForm as contactFormData } from './contact-form'
 import { contact as contactPageData } from './contact-page'
 import { home } from './home'
 import { image1 } from './image-1'
@@ -27,8 +26,6 @@ const tenantCollections: CollectionSlug[] = [
   'posts',
   'pages',
   'activities',
-  'form-submissions',
-  'forms',
   'media',
   'header',
   'footer'
@@ -173,9 +170,6 @@ export const seed = async ({
 
     // Clear the demo tenant's previous seed content, including its media files
     payload.logger.info(`- Clearing demo tenant content...`)
-
-    // Comments require their post, so the ones on demo posts have to go before the posts do
-    await clearDocs(payload, 'comments', { 'post.tenant': { equals: tenantID } })
 
     for (const collection of tenantCollections) {
       await clearDocs(payload, collection, { tenant: { equals: tenantID } })
@@ -406,28 +400,12 @@ export const seed = async ({
       data: { openingHours: demoOpeningHours },
     })
 
-    // Create contact form
-    payload.logger.info(`- Seeding contact form...`)
-
-    const contactForm = await payload.create({
-      collection: 'forms',
-      data: JSON.parse(JSON.stringify({ ...contactFormData, tenant: tenantID }))
-    })
-
-    let contactFormID: number | string = contactForm.id
-
-    if (payload.db.defaultIDType === 'text') {
-      contactFormID = `"${contactFormID}"`
-    }
-
     // Create contact page
     payload.logger.info(`- Seeding contact page...`)
 
     const contactPage = await payload.create({
       collection: 'pages',
-      data: JSON.parse(
-        JSON.stringify({ ...contactPageData, tenant: tenantID }).replace(/"\{\{CONTACT_FORM_ID\}\}"/g, String(contactFormID))
-      )
+      data: JSON.parse(JSON.stringify({ ...contactPageData, tenant: tenantID }))
     })
 
     // Header and footer are per-tenant collections in this multi-tenant setup

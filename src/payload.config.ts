@@ -7,7 +7,6 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
-import { Comments } from './collections/Comments'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
@@ -73,7 +72,7 @@ export default buildConfig({
         '',
     },
   }),
-  collections: [Pages, Posts, Activities, Media, Categories, Users, Comments, Tenants, Vacancies, Header, Footer],
+  collections: [Pages, Posts, Activities, Media, Categories, Users, Tenants, Vacancies, Header, Footer],
   cors: [getServerSideURL()].filter(Boolean),
   plugins: [
     ...plugins,

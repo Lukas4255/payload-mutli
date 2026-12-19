@@ -17,9 +17,6 @@ importers:
       '@payloadcms/next':
         specifier: 3.82.1
         version: 3.82.1(@types/react@19.2.14)(graphql@16.9.0)(monaco-editor@0.52.0)(next@16.2.3(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.77.4))(payload@3.82.1(graphql@16.9.0)(typescript@5.7.2))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.7.2)
-      '@payloadcms/plugin-form-builder':
-        specifier: 3.82.1
-        version: 3.82.1(@types/react@19.2.14)(monaco-editor@0.52.0)(next@16.2.3(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.77.4))(payload@3.82.1(graphql@16.9.0)(typescript@5.7.2))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.7.2)
       '@payloadcms/plugin-mcp':
         specifier: 3.82.1
         version: 3.82.1(next@16.2.3(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.77.4))(payload@3.82.1(graphql@16.9.0)(typescript@5.7.2))
@@ -1150,13 +1147,6 @@ packages:
       graphql: ^16.8.1
       next: '>=15.2.9 <15.3.0 || >=15.3.9 <15.4.0 || >=15.4.11 <15.5.0 || >=16.2.2 <17.0.0'
       payload: 3.82.1
-
-  '@payloadcms/plugin-form-builder@3.82.1':
-    resolution: {integrity: sha512-uIdGvJayLMRV+kzLmjt1G5YCbs3gFUFpSWyvkzCa/bXDgjwQFw1G0Ujp+3kYS0PPdrmTNcpUpVrnaURNrZdrKQ==}
-    peerDependencies:
-      payload: 3.82.1
-      react: ^19.0.1 || ^19.1.2 || ^19.2.1
-      react-dom: ^19.0.1 || ^19.1.2 || ^19.2.1
 
   '@payloadcms/plugin-mcp@3.82.1':
     resolution: {integrity: sha512-Z7v2nzbu1qeRtiYnqyS4syDUbkxvHCMqCLq5pgKU2Jr8sDCjm23MlE3JHW3rOnRNVMYN7+9nEqfGuS6g988N1A==}
@@ -4449,20 +4439,6 @@ snapshots:
       - monaco-editor
       - react
       - react-dom
-      - supports-color
-      - typescript
-
-  '@payloadcms/plugin-form-builder@3.82.1(@types/react@19.2.14)(monaco-editor@0.52.0)(next@16.2.3(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.77.4))(payload@3.82.1(graphql@16.9.0)(typescript@5.7.2))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.7.2)':
-    dependencies:
-      '@payloadcms/ui': 3.82.1(@types/react@19.2.14)(monaco-editor@0.52.0)(next@16.2.3(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(sass@1.77.4))(payload@3.82.1(graphql@16.9.0)(typescript@5.7.2))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.7.2)
-      escape-html: 1.0.3
-      payload: 3.82.1(graphql@16.9.0)(typescript@5.7.2)
-      react: 19.2.4
-      react-dom: 19.2.4(react@19.2.4)
-    transitivePeerDependencies:
-      - '@types/react'
-      - monaco-editor
-      - next
       - supports-color
       - typescript
 

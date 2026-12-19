@@ -53,7 +53,6 @@ This boilerplate is a pre-configured, ready-to-deploy solution for Payload CMS a
 - **Authentication**: Robust user authentication system
 - **Access Control**: Role-based access control for admins and users. Only super-admins can grant the `super-admin` role (except the first user created during onboarding). Tenant-admins can create, edit and delete the non-super-admin users of the tenants they administer. Everyone else can only edit their own account and cannot change their own tenant memberships.
 - **Premium Content**: Gated content for authenticated users
-- **Comments**: User commenting system with admin approval
 - **Layout Builder**: Flexible content creation with pre-configured blocks
 - **Draft Preview**: Preview unpublished content before going live
 - **SEO**: Built-in SEO optimization tools
@@ -67,7 +66,7 @@ This boilerplate is a pre-configured, ready-to-deploy solution for Payload CMS a
 
 The [MCP plugin](https://payloadcms.com/docs/plugins/mcp) serves an MCP endpoint at `POST /api/mcp` so AI clients (Claude, Cursor, VS Code, ...) can read and edit content.
 
-- Exposed: `pages`, `posts`, `vacancies`, `activities` and `categories` (find/create/update), `media`, `comments`, `header` and `footer` (find/update), `tenants` (find). Deletes are never exposed. Configured in `src/plugins/index.ts`.
+- Exposed: `pages`, `posts`, `vacancies`, `activities` and `categories` (find/create/update), `media`, `header` and `footer` (find/update), `tenants` (find). Deletes are never exposed. Configured in `src/plugins/index.ts`.
 - Keys are managed under **MCP → API Keys** in the admin panel, by super-admins only. Each key is tied to a user and only gets the capabilities ticked on that key. Requests run as that user, so normal access control and tenant scoping still apply; a key owned by a super-admin can reach every tenant.
 - An API key is never treated as a signed-in user outside `/api/mcp` (see `isUser` in `src/access/authenticated.ts`).
 
@@ -128,7 +127,7 @@ There is no separate staging environment: changes are tested locally before a hu
 
 ### End-to-End Testing
 
-The Playwright suite boots a fresh PostgreSQL container, builds the app from scratch, creates the first admin user (with the `super-admin` role) through the onboarding UI, seeds the demo content via `POST /next/seed`, checks the seeded posts on the public site, checks the seeded activities on `/agenda`, their detail and `.ics` routes and the homepage activity blocks, checks that a tenant chosen with `?tenant=` sticks while browsing, submits a visitor comment through the public comments API, approves it in the admin UI, and verifies it is only publicly readable after approval.
+The Playwright suite boots a fresh PostgreSQL container, builds the app from scratch, creates the first admin user (with the `super-admin` role) through the onboarding UI, seeds the demo content via `POST /next/seed`, checks the seeded posts on the public site, checks the seeded activities on `/agenda`, their detail and `.ics` routes and the homepage activity blocks, checks the seeded contact page, the contact drawer, tenant assignment by a super-admin, the www redirect, and that a tenant chosen with `?tenant=` sticks while browsing.
 
 The seed is tenant-scoped: it creates (or reuses) a `demo` tenant whose domain is the host the seed is triggered on (`127.0.0.1` in e2e), and only clears and recreates that tenant's content. Categories are shared and reused by title. It refuses to run on a host that belongs to another tenant, and `/next/seed` is restricted to super-admins.
 

@@ -7,6 +7,7 @@ import * as migration_20261027_200513_mcp_api_keys from './20261027_200513_mcp_a
 import * as migration_20261104_083849_contact_departments from './20261104_083849_contact_departments';
 import * as migration_20261219_122708_activities from './20261219_122708_activities';
 import * as migration_20261219_145337_link_activity_blocks from './20261219_145337_link_activity_blocks';
+import * as migration_20261219_153337_remove_comments_and_forms from './20261219_153337_remove_comments_and_forms';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261219_145337_link_activity_blocks.up,
     down: migration_20261219_145337_link_activity_blocks.down,
-    name: '20261219_145337_link_activity_blocks'
+    name: '20261219_145337_link_activity_blocks',
+  },
+  {
+    up: migration_20261219_153337_remove_comments_and_forms.up,
+    down: migration_20261219_153337_remove_comments_and_forms.down,
+    name: '20261219_153337_remove_comments_and_forms'
   },
 ];

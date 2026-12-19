@@ -5,7 +5,6 @@ import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { Archive } from '../../blocks/ArchiveBlock/config'
 import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
-import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { VacanciesBlock } from '../../blocks/VacanciesBlock/config'
 import { USPBlock } from '../../blocks/USPBlock/config'
@@ -83,7 +82,7 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock, VacanciesBlock, USPBlock, AgendaBlock, ImageTextBlock, ...activityBlocks],
+              blocks: [CallToAction, Content, MediaBlock, Archive, VacanciesBlock, USPBlock, AgendaBlock, ImageTextBlock, ...activityBlocks],
               required: true,
             },
           ],

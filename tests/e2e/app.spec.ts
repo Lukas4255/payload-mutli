@@ -3,7 +3,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
   adminEmail,
   adminPassword,
-  commentText,
   contactDepartments,
   seededPosts,
   targetPost,
@@ -92,90 +91,6 @@ async function seedDatabase(page: Page) {
   expect(response.status(), await response.text()).toBe(200)
 }
 
-async function getPostID(page: Page, slug: string) {
-  const response = await page.request.get('/api/posts', {
-    params: {
-      depth: '0',
-      limit: '1',
-      'where[slug][equals]': slug,
-    },
-  })
-
-  expect(response.ok()).toBeTruthy()
-
-  const body = await response.json()
-  const id = body.docs[0]?.id
-
-  if (!id) {
-    throw new Error(`Seeded post ${slug} not found`)
-  }
-
-  return id as number
-}
-
-async function approveComment(page: Page) {
-  await page.goto('/admin/collections/comments')
-
-  const commentLink = page.getByRole('link', { name: commentText }).first()
-  await expect(commentLink).toBeVisible({ timeout: 30000 })
-  await commentLink.click()
-
-  const isApproved = page.getByRole('checkbox', { name: /is approved/i })
-  const saveButton = page.getByRole('button', { name: /^save$/i }).first()
-
-  await expect(isApproved).toBeVisible()
-  if (!(await isApproved.isChecked())) {
-    await isApproved.click()
-  }
-
-  if (await saveButton.isDisabled()) {
-    await isApproved.click()
-    await isApproved.click()
-  }
-
-  if (await saveButton.isEnabled()) {
-    await saveButton.click()
-  } else {
-    const commentID = page.url().match(/\/comments\/(\d+)/)?.[1]
-
-    if (!commentID) {
-      throw new Error('Unable to determine comment ID for approval fallback')
-    }
-
-    const response = await page.request.patch(`/api/comments/${commentID}`, {
-      data: {
-        isApproved: true,
-        publishedAt: new Date().toISOString(),
-      },
-    })
-
-    if (!response.ok()) {
-      throw new Error(`Comment approval fallback failed with status ${response.status()}`)
-    }
-
-    await page.reload()
-  }
-
-  await expect(isApproved).toBeChecked()
-}
-
-async function getApprovedCommentCount(page: Page) {
-  const response = await page.request.get('/api/comments', {
-    params: {
-      depth: '0',
-      limit: '10',
-      'where[content][equals]': commentText,
-      'where[isApproved][equals]': 'true',
-    },
-  })
-
-  expect(response.ok()).toBeTruthy()
-
-  const body = await response.json()
-
-  return body.docs.length as number
-}
-
 async function verifySeededPosts(page: Page) {
   await page.goto('/posts')
 
@@ -191,20 +106,7 @@ async function verifySeededPosts(page: Page) {
   }
 }
 
-// The post pages no longer render a comment form, so visitors' comments go through the public API
-async function submitPublicComment(page: Page, postID: number) {
-  const response = await page.request.post('/api/comments', {
-    data: {
-      content: commentText,
-      author: { name: 'Playwright Visitor', email: 'visitor@example.com' },
-      post: postID,
-    },
-  })
-
-  expect(response.status(), await response.text()).toBe(201)
-}
-
-test('supports onboarding, seeding, and comment moderation', async ({ browser, page }) => {
+test('supports onboarding and seeding', async ({ browser, page }) => {
   await createFirstAdmin(page)
   await seedDatabase(page)
 
@@ -213,16 +115,9 @@ test('supports onboarding, seeding, and comment moderation', async ({ browser, p
 
   await verifySeededPosts(publicPage)
 
-  await submitPublicComment(publicPage, await getPostID(page, targetPost.slug))
-  expect(await getApprovedCommentCount(publicPage)).toBe(0)
-
-  await approveComment(page)
-
-  await expect
-    .poll(async () => getApprovedCommentCount(publicPage), {
-      timeout: 30000,
-    })
-    .toBe(1)
+  // The seeded contact page renders without the old form block
+  await publicPage.goto('/contact')
+  await expect(publicPage.getByText('Use the Contact button at the top of the page.')).toBeVisible()
 
   if (manualReviewMode) {
     await publicPage.goto(`/posts/${targetPost.slug}`)

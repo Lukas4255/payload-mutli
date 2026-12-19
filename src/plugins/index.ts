@@ -1,4 +1,3 @@
-import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
@@ -6,7 +5,6 @@ import { searchPlugin } from '@payloadcms/plugin-search'
 import type { FilterOptions, Plugin } from 'payload'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
-import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
@@ -66,32 +64,6 @@ export const plugins: Plugin[] = [
     generateTitle,
     generateURL,
   }),
-  formBuilderPlugin({
-    fields: {
-      payment: false,
-    },
-    formOverrides: {
-      fields: ({ defaultFields }) => {
-        return defaultFields.map((field) => {
-          if ('name' in field && field.name === 'confirmationMessage') {
-            return {
-              ...field,
-              editor: lexicalEditor({
-                features: ({ rootFeatures }) => {
-                  return [
-                    ...rootFeatures,
-                    FixedToolbarFeature(),
-                    HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-                  ]
-                },
-              }),
-            }
-          }
-          return field
-        })
-      },
-    },
-  }),
   searchPlugin({
     collections: ['posts'],
     beforeSync: beforeSyncWithSearch,
@@ -144,9 +116,6 @@ export const plugins: Plugin[] = [
       // Redirects — scoped so editors only manage their own tenant's redirects
       redirects: {},
 
-      // Forms and submissions — scoped per tenant
-      forms: {},
-      'form-submissions': {},
     },
     // Collections with their own tenantFieldOverrides replace this, so they set filterOptions too.
     tenantField: {
@@ -185,10 +154,6 @@ export const plugins: Plugin[] = [
       media: {
         enabled: { find: true, create: false, update: true, delete: false },
         description: 'Uploaded images and files per tenant (alt text and captions can be updated).',
-      },
-      comments: {
-        enabled: { find: true, create: false, update: true, delete: false },
-        description: 'Post comments awaiting or having received admin approval.',
       },
       header: {
         enabled: { find: true, create: false, update: true, delete: false },
