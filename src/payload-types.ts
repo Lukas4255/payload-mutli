@@ -1186,7 +1186,7 @@ export interface YearAgendaBlock {
   heading?: string | null;
   text?: string | null;
   /**
-   * Leeg = het huidige jaar. Kop is leeg? Dan wordt het "Het jaar <jaar>".
+   * Leeg = het huidige jaar, of het volgende jaar als er dit jaar niets meer op de agenda staat. Kop is leeg? Dan wordt het "Het jaar <jaar>".
    */
   year?: number | null;
   source?: ('featured' | 'all') | null;

@@ -19,8 +19,21 @@ export const YearAgendaComponent = async ({
   const tenant = await blockTenant(tenantProp)
   if (!tenant) return null
 
-  const year = yearProp ?? Number(amsterdamParts(new Date()).date.slice(0, 4))
   const activities = (await getPublishedActivities(tenant.id)).filter((a) => source === 'all' || a.featured)
+
+  const today = amsterdamParts(new Date()).date
+  const currentYear = Number(today.slice(0, 4))
+  const currentMonth = Number(today.slice(5, 7))
+  // Without a set year: this year while it still has something coming, otherwise next year
+  // (in December the planning for the new year is what people want to see).
+  const year =
+    yearProp ??
+    (activities.some((a) => {
+      const m = agendaMonth(a)
+      return m?.year === currentYear && m.month >= currentMonth
+    })
+      ? currentYear
+      : currentYear + 1)
 
   const months = MONTHS.map((name, i) => {
     const items = activities

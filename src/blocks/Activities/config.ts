@@ -170,7 +170,7 @@ export const YearAgendaBlock: Block = {
       label: 'Jaar',
       min: 2024,
       max: 2100,
-      admin: { description: 'Leeg = het huidige jaar. Kop is leeg? Dan wordt het "Het jaar <jaar>".' },
+      admin: { description: 'Leeg = het huidige jaar, of het volgende jaar als er dit jaar niets meer op de agenda staat. Kop is leeg? Dan wordt het "Het jaar <jaar>".' },
     },
     {
       name: 'source',
