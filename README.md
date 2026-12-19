@@ -77,8 +77,6 @@ Connect Claude Code (the key is shown once when you create it):
 claude mcp add --transport http Payload https://<your-domain>/api/mcp --header "Authorization: Bearer <API_KEY>"
 ```
 
-When `STAGING_BASIC_AUTH_*` is set, Basic Auth also protects `/api/mcp`, so MCP clients cannot reach it unless Basic Auth is off.
-
 ### Activities & Agenda
 
 Each dorpshuis (tenant) manages its activities under **Activiteiten** in the admin panel.
@@ -118,7 +116,7 @@ or
 
 There is no separate staging environment: changes are tested locally before a human merges `staging` into `master`.
 
-**Viewing a tenant locally.** `localhost` is not a tenant's domain, so choose one with `?tenant=<slug>`, for example `http://localhost:3000/?tenant=dorpshuisvlechtwerk`. The choice is kept in a cookie while you click around; `?tenant=` (empty) clears it. This needs `TENANT_SLUG_OVERRIDE_ENABLED=true` in `.env`. Never set it in production. If `STAGING_PREVIEW_SECRET` is set, also pass `&secret=<value>` when choosing.
+**Viewing a tenant locally.** `localhost` is not a tenant's domain, so choose one with `?tenant=<slug>`, for example `http://localhost:3000/?tenant=dorpshuisvlechtwerk`. The choice is kept in a cookie while you click around; `?tenant=` (empty) clears it. This needs `TENANT_SLUG_OVERRIDE_ENABLED=true` in `.env`. Never set it in production.
 
 **Copying production.** `corepack pnpm db:copy-production -- --yes` replaces your local database with a copy of production, then runs this checkout's migrations on it, so new migrations are tested against real content before they reach production. Production is only read from.
 

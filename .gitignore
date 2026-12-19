@@ -10,3 +10,6 @@ test-results
 
 # Payload default media upload directory
 public/media/
+
+# Claude Code worktrees
+.claude/worktrees/
