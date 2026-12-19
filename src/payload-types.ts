@@ -211,6 +211,13 @@ export interface Page {
                   | 'uspBlock'
                   | 'agendaBlock'
                   | 'imageTextBlock'
+                  | 'activitiesToday'
+                  | 'activitiesUpcoming'
+                  | 'walkIn'
+                  | 'activityCategories'
+                  | 'yearAgenda'
+                  | 'infoBand'
+                  | 'venueNetwork'
                 )
               | null;
             /**
@@ -489,6 +496,13 @@ export interface CallToActionBlock {
           | 'uspBlock'
           | 'agendaBlock'
           | 'imageTextBlock'
+          | 'activitiesToday'
+          | 'activitiesUpcoming'
+          | 'walkIn'
+          | 'activityCategories'
+          | 'yearAgenda'
+          | 'infoBand'
+          | 'venueNetwork'
         )
       | null;
     /**
@@ -549,6 +563,13 @@ export interface ContentBlock {
                 | 'uspBlock'
                 | 'agendaBlock'
                 | 'imageTextBlock'
+                | 'activitiesToday'
+                | 'activitiesUpcoming'
+                | 'walkIn'
+                | 'activityCategories'
+                | 'yearAgenda'
+                | 'infoBand'
+                | 'venueNetwork'
               )
             | null;
           /**
@@ -611,6 +632,13 @@ export interface ArchiveBlock {
           | 'uspBlock'
           | 'agendaBlock'
           | 'imageTextBlock'
+          | 'activitiesToday'
+          | 'activitiesUpcoming'
+          | 'walkIn'
+          | 'activityCategories'
+          | 'yearAgenda'
+          | 'infoBand'
+          | 'venueNetwork'
         )
       | null;
     /**
@@ -972,6 +1000,13 @@ export interface VacanciesBlock {
           | 'uspBlock'
           | 'agendaBlock'
           | 'imageTextBlock'
+          | 'activitiesToday'
+          | 'activitiesUpcoming'
+          | 'walkIn'
+          | 'activityCategories'
+          | 'yearAgenda'
+          | 'infoBand'
+          | 'venueNetwork'
         )
       | null;
     /**
@@ -1405,6 +1440,13 @@ export interface Header {
                 | 'uspBlock'
                 | 'agendaBlock'
                 | 'imageTextBlock'
+                | 'activitiesToday'
+                | 'activitiesUpcoming'
+                | 'walkIn'
+                | 'activityCategories'
+                | 'yearAgenda'
+                | 'infoBand'
+                | 'venueNetwork'
               )
             | null;
           /**
@@ -1448,6 +1490,13 @@ export interface Footer {
                 | 'uspBlock'
                 | 'agendaBlock'
                 | 'imageTextBlock'
+                | 'activitiesToday'
+                | 'activitiesUpcoming'
+                | 'walkIn'
+                | 'activityCategories'
+                | 'yearAgenda'
+                | 'infoBand'
+                | 'venueNetwork'
               )
             | null;
           /**
@@ -1482,6 +1531,13 @@ export interface Footer {
                 | 'uspBlock'
                 | 'agendaBlock'
                 | 'imageTextBlock'
+                | 'activitiesToday'
+                | 'activitiesUpcoming'
+                | 'walkIn'
+                | 'activityCategories'
+                | 'yearAgenda'
+                | 'infoBand'
+                | 'venueNetwork'
               )
             | null;
           /**
@@ -1515,6 +1571,13 @@ export interface Footer {
                 | 'uspBlock'
                 | 'agendaBlock'
                 | 'imageTextBlock'
+                | 'activitiesToday'
+                | 'activitiesUpcoming'
+                | 'walkIn'
+                | 'activityCategories'
+                | 'yearAgenda'
+                | 'infoBand'
+                | 'venueNetwork'
               )
             | null;
           /**
