@@ -7,8 +7,11 @@ import type { Page } from '../../../payload-types'
 export const revalidatePage: CollectionAfterChangeHook<Page> = ({
   doc,
   previousDoc,
-  req: { payload },
+  req: { payload, context },
 }) => {
+  // Scripts run outside Next, where there is no cache to revalidate
+  if (context.disableRevalidate) return doc
+
   if (doc._status === 'published') {
     const path = doc.slug === 'home' ? '/' : `/${doc.slug}`
 

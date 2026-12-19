@@ -11,6 +11,7 @@
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && pnpm build && pnpm start",
     "e2e:install": "corepack pnpm install && corepack pnpm deps:native && corepack pnpm exec playwright install chromium",
+    "activities:add-blocks": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation payload run src/scripts/add-activity-blocks.ts",
     "activities:import-agenda": "cross-env NODE_ENV=production NODE_OPTIONS=--no-deprecation payload run src/scripts/import-agenda-blocks.ts",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",

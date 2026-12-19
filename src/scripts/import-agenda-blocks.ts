@@ -4,7 +4,9 @@
  * hold free text like "Wekelijks", so an editor checks category, day and time before publishing.
  *
  * Dry run (prints what it would do):  corepack pnpm activities:import-agenda
- * Write the drafts:                   corepack pnpm activities:import-agenda --apply
+ * Write the drafts:                   corepack pnpm activities:import-agenda apply
+ *
+ * Options are plain words, not --flags: `payload run` only passes positional arguments on.
  *
  * Rows whose title already exists as an activity of the same tenant are skipped, so the
  * script can run more than once. The Agenda blocks themselves are left untouched.
@@ -15,7 +17,7 @@ import { getPayload } from 'payload'
 
 import type { ActivityCategory } from '@/utilities/activities/constants'
 
-const apply = process.argv.includes('--apply')
+const apply = process.argv.slice(2).includes('apply')
 
 const categoryRules: [RegExp, ActivityCategory][] = [
   [/judo|turn|volley|badminton|basket|handbal|voetbal|dans|biljart|bewe|gym|box|sport|wandel|yoga/i, 'sport'],
@@ -90,7 +92,7 @@ async function run() {
   }
 
   console.log(
-    `${apply ? 'Created' : 'Would create'} ${created} draft activities, skipped ${skipped} that already exist.${apply ? '' : ' Run with --apply to write them.'}`,
+    `${apply ? 'Created' : 'Would create'} ${created} draft activities, skipped ${skipped} that already exist.${apply ? '' : ' Run with apply to write them.'}`,
   )
 }
 

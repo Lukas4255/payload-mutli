@@ -88,7 +88,8 @@ Each dorpshuis (tenant) manages its activities under **Activiteiten** in the adm
 - **Public pages**: `/agenda` lists what is on, with filters for period (`?periode=vandaag|week|maand|jaar`), category (`?categorie=<slug>`) and access (`?toegang=gratis|kaartjes`). `/agenda/<slug>` shows one activity with a ticket or sign-up button, the next dates, schema.org Event data and an `.ics` download at `/agenda/<slug>/ics`. Both are included in the sitemap.
 - **Homepage blocks**: *Vandaag in het dorpshuis*, *Binnenkort*, *Binnenlopen* (with opening hours and route), *Categorieën*, *Jaaragenda*, *Infoband* and *Andere dorpshuizen*.
 - **Opening hours and "Nu open"**: set per tenant under *Tenants → Openingstijden*. The High Impact hero can show the live open status and a label on each of its photos. *Tonen bij andere dorpshuizen* (super-admin only) decides which tenants appear in the *Andere dorpshuizen* block.
-- **Old Agenda blocks**: `corepack pnpm activities:import-agenda` lists the rows of the old hand-filled Agenda blocks that it would copy into Activities. Add `--apply` to create them as drafts for an editor to check and publish. The Agenda blocks themselves are left as they are.
+- **Old Agenda blocks**: `corepack pnpm activities:import-agenda` lists the rows of the old hand-filled Agenda blocks that it would copy into Activities. Add `apply` (a plain word: `payload run` drops `--flags`) to create them as drafts for an editor to check and publish. The Agenda blocks themselves are left as they are.
+- **Activity blocks on homepages**: `corepack pnpm activities:add-blocks` lists the tenant homepages that would get the activity blocks. `corepack pnpm activities:add-blocks apply skip=sporthalparkzicht` saves them as a draft (blocks first, existing content after, *Andere dorpshuizen* last) and leaves the published homepage as it is. Homepages that already have activity blocks are skipped.
 
 ### Railway Setup
 
