@@ -1,9 +1,12 @@
 'use client'
 import React from 'react'
 
-import type { Page } from '@/payload-types'
+import Link from 'next/link'
+
+import type { Page, Tenant } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
+import { OpenStatus } from '@/components/OpenStatus'
 
 // Fixed size and rotation for each of the 5 image slots
 const IMAGE_CONFIGS = [
@@ -14,7 +17,7 @@ const IMAGE_CONFIGS = [
   { width: 320, height: 320, rotate: -4 },
 ] as const
 
-export const HighImpactHero: React.FC<Page['hero']> = ({
+export const HighImpactHero: React.FC<Page['hero'] & { openingHours?: Tenant['openingHours'] }> = ({
   links,
   images,
   eyebrow,
@@ -22,6 +25,9 @@ export const HighImpactHero: React.FC<Page['hero']> = ({
   introText,
   socialProofText,
   socialProofAvatars,
+  showOpenStatus,
+  openStatusText,
+  openingHours,
 }) => {
 
   return (
@@ -59,6 +65,7 @@ export const HighImpactHero: React.FC<Page['hero']> = ({
                     loading={i === 0 ? 'eager' : 'lazy'}
                     size={`${width}px`}
                   />
+                  {item.label && <PhotoLabel label={item.label} href={item.labelLink} />}
                 </div>
               </div>
             )
@@ -123,9 +130,27 @@ export const HighImpactHero: React.FC<Page['hero']> = ({
                 )}
               </div>
             )}
+
+            {showOpenStatus && (
+              <OpenStatus openingHours={openingHours} suffix={openStatusText} />
+            )}
           </div>
         </div>
       </div>
     </section>
   )
+}
+
+const PhotoLabel: React.FC<{ label: string; href?: string | null }> = ({ label, href }) => {
+  const className =
+    'absolute left-3 bottom-3 max-w-[calc(100%-1.5rem)] rounded-lg bg-white px-2.5 py-1.5 text-sm font-semibold text-foreground shadow-sm'
+
+  if (href) {
+    return (
+      <Link href={href} className={`${className} hover:underline`}>
+        {label}
+      </Link>
+    )
+  }
+  return <span className={className}>{label}</span>
 }

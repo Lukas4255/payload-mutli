@@ -87,6 +87,32 @@ export const hero: Field = {
           relationTo: 'media',
           required: true,
         },
+        {
+          type: 'row',
+          admin: {
+            condition: (data) => data?.hero?.type === 'highImpact',
+          },
+          fields: [
+            {
+              name: 'label',
+              type: 'text',
+              label: 'Label op de foto',
+              admin: {
+                width: '50%',
+                description: 'Optioneel. Kort label met wat en wanneer, bijv. "Elke wo · Een bakkie!".',
+              },
+            },
+            {
+              name: 'labelLink',
+              type: 'text',
+              label: 'Link van het label',
+              admin: {
+                width: '50%',
+                description: 'Optioneel, bijv. /agenda of /agenda/kienavond.',
+              },
+            },
+          ],
+        },
       ],
     },
     {
@@ -122,6 +148,26 @@ export const hero: Field = {
       admin: {
         condition: (_, { type } = {}) => type === 'highImpact',
         description: 'e.g. "750+ mensen per maand vinden hier hun plek"',
+      },
+    },
+    {
+      name: 'showOpenStatus',
+      type: 'checkbox',
+      label: 'Toon "Nu open" op basis van de openingstijden',
+      defaultValue: false,
+      admin: {
+        condition: (_, { type } = {}) => type === 'highImpact',
+        description:
+          'Laat onder de knoppen zien of het dorpshuis nu open is, met de tekst hieronder erachter. Vul de openingstijden in bij het dorpshuis.',
+      },
+    },
+    {
+      name: 'openStatusText',
+      type: 'text',
+      label: 'Tekst achter "Nu open"',
+      defaultValue: 'de koffie staat klaar',
+      admin: {
+        condition: (_, { type, showOpenStatus } = {}) => type === 'highImpact' && Boolean(showOpenStatus),
       },
     },
     {

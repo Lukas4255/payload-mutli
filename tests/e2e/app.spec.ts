@@ -279,6 +279,70 @@ test('shows tenant departments in the contact drawer', async ({ browser, request
   await publicContext.close()
 })
 
+// Relies on the demo content seeded by the onboarding test above. The seed dates its activities
+// relative to the moment of seeding: Kienavond is a one-off event three days out (with Weeztix
+// tickets), Spelletjesmiddag repeats weekly from two days out, Stamppottenbuffet only has a
+// month, and Judo and Koffie en krant are regular activities.
+test('shows activities in the agenda, on their own page and on the homepage', async ({ browser }) => {
+  const publicContext = await browser.newContext()
+  const publicPage = await publicContext.newPage()
+
+  await publicPage.goto('/agenda')
+  await expect(publicPage.getByRole('heading', { name: 'Wat is er te doen?' })).toBeVisible()
+  const list = publicPage.getByTestId('agenda-list')
+  await expect(list.getByRole('link', { name: /Kienavond/ })).toBeVisible()
+  await expect(list.getByRole('link', { name: /Spelletjesmiddag/ }).first()).toBeVisible()
+
+  await publicPage.getByRole('link', { name: 'Met kaartjes' }).click()
+  await expect(publicPage).toHaveURL(/toegang=kaartjes/)
+  await expect(list.getByRole('link', { name: /Kienavond/ })).toBeVisible()
+  await expect(list.getByRole('link', { name: /Spelletjesmiddag/ })).toHaveCount(0)
+
+  await publicPage.goto('/agenda?periode=jaar')
+  await expect(publicPage.getByRole('heading', { name: /Later dit jaar/ })).toBeVisible()
+  await expect(list.getByRole('link', { name: /Stamppottenbuffet/ })).toBeVisible()
+  const regular = publicPage.locator('section', { has: publicPage.getByRole('heading', { name: 'Vaste activiteiten' }) })
+  await expect(regular.getByRole('link', { name: /Judo voor kinderen/ })).toBeVisible()
+  await expect(regular.getByRole('link', { name: /Koffie en krant/ })).toBeVisible()
+
+  await publicPage.goto('/agenda/kienavond')
+  await expect(publicPage.getByRole('heading', { level: 1, name: 'Kienavond' })).toBeVisible()
+  await expect(publicPage.getByTestId('ticket-link')).toHaveAttribute(
+    'href',
+    'https://example.com/weeztix-demo-kienavond',
+  )
+  await expect(publicPage.getByRole('link', { name: 'Zet in mijn agenda' })).toHaveAttribute(
+    'href',
+    '/agenda/kienavond/ics',
+  )
+
+  const ics = await publicPage.request.get('/agenda/kienavond/ics')
+  expect(ics.ok()).toBeTruthy()
+  expect(ics.headers()['content-type']).toContain('text/calendar')
+  const icsBody = await ics.text()
+  expect(icsBody).toContain('SUMMARY:Kienavond')
+  expect(icsBody).toMatch(/DTSTART;TZID=Europe\/Amsterdam:\d{8}T193000/)
+
+  const weeklyIcs = await (await publicPage.request.get('/agenda/spelletjesmiddag/ics')).text()
+  expect(weeklyIcs).toContain('RRULE:FREQ=WEEKLY;BYDAY=')
+
+  const missing = await publicPage.goto('/agenda/bestaat-niet')
+  expect(missing?.status()).toBe(404)
+
+  await publicPage.goto('/')
+  await expect(publicPage.getByTestId('activities-upcoming').getByRole('link', { name: /Kienavond/ })).toBeVisible()
+  await expect(publicPage.getByTestId('activity-categories').getByRole('link', { name: /Sport & bewegen/ })).toBeVisible()
+  await expect(publicPage.getByTestId('walk-in').getByRole('heading', { name: 'Openingstijden' })).toBeVisible()
+  await expect(publicPage.getByTestId('year-agenda').getByRole('link', { name: 'Stamppottenbuffet' })).toBeVisible()
+
+  if (manualReviewMode) {
+    await publicPage.bringToFront()
+    await publicPage.pause()
+  }
+
+  await publicContext.close()
+})
+
 // Relies on the super-admin and demo tenant created by the onboarding test above.
 // A super-admin who is also a member of one tenant must still be offered every tenant in the
 // "Assigned Tenant" picker, both on collections with their own tenant field overrides (pages)

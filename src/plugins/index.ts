@@ -124,6 +124,12 @@ export const plugins: Plugin[] = [
           filterOptions: tenantFieldFilterOptions,
         },
       },
+      activities: {
+        tenantFieldOverrides: {
+          admin: { disableListColumn: false, disableListFilter: false },
+          filterOptions: tenantFieldFilterOptions,
+        },
+      },
 
       // ── Globals (per-tenant singletons) ─────────────────────────
       header: { isGlobal: true },
@@ -166,6 +172,11 @@ export const plugins: Plugin[] = [
       vacancies: {
         enabled: { find: true, create: true, update: true, delete: false },
         description: 'Job vacancies per tenant.',
+      },
+      activities: {
+        enabled: { find: true, create: true, update: true, delete: false },
+        description:
+          'Activities per tenant (dorpshuis): one-off events, recurring activities and year-agenda items, shown on the homepage and at /agenda.',
       },
       categories: {
         enabled: { find: true, create: true, update: true, delete: false },

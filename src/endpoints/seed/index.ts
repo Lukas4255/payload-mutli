@@ -15,6 +15,7 @@ import { post1 } from './post-1'
 import { post2 } from './post-2'
 import { post3 } from './post-3'
 import { post4 } from './post-4'
+import { demoOpeningHours, seedActivities } from './activities'
 
 // The seed only ever touches the demo tenant, so it can't wipe content belonging to real tenants.
 const demoTenantSlug = 'demo'
@@ -25,6 +26,7 @@ const tenantCollections: CollectionSlug[] = [
   'search',
   'posts',
   'pages',
+  'activities',
   'form-submissions',
   'forms',
   'media',
@@ -393,6 +395,15 @@ export const seed = async ({
           .replace(/"\{\{IMAGE_1\}\}"/g, String(imageHomeID))
           .replace(/"\{\{IMAGE_2\}\}"/g, String(image2ID))
       )
+    })
+
+    payload.logger.info(`- Seeding activities and opening hours...`)
+
+    await seedActivities(payload, tenantID)
+    await payload.update({
+      collection: 'tenants',
+      id: tenantID,
+      data: { openingHours: demoOpeningHours },
     })
 
     // Create contact form

@@ -70,6 +70,7 @@ export interface Config {
   collections: {
     pages: Page;
     posts: Post;
+    activities: Activity;
     media: Media;
     categories: Category;
     users: User;
@@ -92,6 +93,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    activities: ActivitiesSelect<false> | ActivitiesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -231,6 +233,14 @@ export interface Page {
     images?:
       | {
           image: number | Media;
+          /**
+           * Optioneel. Kort label met wat en wanneer, bijv. "Elke wo · Een bakkie!".
+           */
+          label?: string | null;
+          /**
+           * Optioneel, bijv. /agenda of /agenda/kienavond.
+           */
+          labelLink?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -247,6 +257,11 @@ export interface Page {
      * e.g. "750+ mensen per maand vinden hier hun plek"
      */
     socialProofText?: string | null;
+    /**
+     * Laat onder de knoppen zien of het dorpshuis nu open is, met de tekst hieronder erachter. Vul de openingstijden in bij het dorpshuis.
+     */
+    showOpenStatus?: boolean | null;
+    openStatusText?: string | null;
     /**
      * Small circular avatar images shown next to the social proof text
      */
@@ -267,6 +282,13 @@ export interface Page {
     | USPBlock
     | AgendaBlock
     | ImageTextBlock
+    | ActivitiesTodayBlock
+    | ActivitiesUpcomingBlock
+    | WalkInBlock
+    | ActivityCategoriesBlock
+    | YearAgendaBlock
+    | InfoBandBlock
+    | VenueNetworkBlock
   )[];
   meta?: {
     title?: string | null;
@@ -328,6 +350,25 @@ export interface Tenant {
         }[]
       | null;
   };
+  /**
+   * Wanneer je zonder afspraak binnen kunt lopen. Gebruikt voor "Nu open" in de hero en het blok "Gewoon binnenlopen". Een dag zonder regel geldt als gesloten.
+   */
+  openingHours?:
+    | {
+        day: '1' | '2' | '3' | '4' | '5' | '6' | '0';
+        opens?: string | null;
+        closes?: string | null;
+        /**
+         * Optioneel, bijv. "Alleen bij activiteiten". Zonder tijden wordt alleen dit getoond.
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Alleen super-admins. Zet dit aan voor de dorpshuizen die elkaar promoten.
+   */
+  showInVenueNetwork?: boolean | null;
   /**
    * If checked, logging in is not required to read. Useful for building public pages.
    */
@@ -1057,6 +1098,217 @@ export interface ImageTextBlock {
   blockType: 'imageTextBlock';
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ActivitiesTodayBlock".
+ */
+export interface ActivitiesTodayBlock {
+  heading?: string | null;
+  emptyText?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'activitiesToday';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ActivitiesUpcomingBlock".
+ */
+export interface ActivitiesUpcomingBlock {
+  /**
+   * Klein label boven de kop.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  period: 'week' | 'twoWeeks' | 'month';
+  limit?: number | null;
+  /**
+   * Leeg = alle categorieën.
+   */
+  category?: ('sport' | 'meet' | 'culture' | 'learn') | null;
+  /**
+   * Toont van wekelijkse activiteiten alleen de eerstvolgende keer.
+   */
+  onePerActivity?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'activitiesUpcoming';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "WalkInBlock".
+ */
+export interface WalkInBlock {
+  /**
+   * Klein label boven de kop.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  items?:
+    | {
+        /**
+         * Font Awesome, bijv. "fa-solid fa-mug-hot".
+         */
+        icon?: string | null;
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  showOpeningHours?: boolean | null;
+  showAddress?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'walkIn';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ActivityCategoriesBlock".
+ */
+export interface ActivityCategoriesBlock {
+  /**
+   * Klein label boven de kop.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'activityCategories';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "YearAgendaBlock".
+ */
+export interface YearAgendaBlock {
+  /**
+   * Klein label boven de kop.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  /**
+   * Leeg = het huidige jaar. Kop is leeg? Dan wordt het "Het jaar <jaar>".
+   */
+  year?: number | null;
+  source?: ('featured' | 'all') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'yearAgenda';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InfoBandBlock".
+ */
+export interface InfoBandBlock {
+  /**
+   * Klein label boven de kop.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  text?: string | null;
+  rows?:
+    | {
+        label: string;
+        items: string;
+        id?: string | null;
+      }[]
+    | null;
+  tableHeadingLeft?: string | null;
+  tableHeadingRight?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'infoBand';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VenueNetworkBlock".
+ */
+export interface VenueNetworkBlock {
+  heading?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'venueNetwork';
+}
+/**
+ * Alles wat er in het dorpshuis gebeurt. Activiteiten verschijnen automatisch op de homepage-blokken en op /agenda.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities".
+ */
+export interface Activity {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  title: string;
+  category: 'sport' | 'meet' | 'culture' | 'learn';
+  image?: (number | null) | Media;
+  /**
+   * Eén of twee zinnen voor de kaarten in de agenda.
+   */
+  summary?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  labels?: ('dementiaFriendly' | 'kids' | 'families' | 'seniors' | 'carersFree')[] | null;
+  scheduleType: 'once' | 'recurring' | 'month' | 'ongoing';
+  startsAt?: string | null;
+  endsAt?: string | null;
+  frequency?: ('weekly' | 'biweekly' | 'monthly') | null;
+  weekday?: ('1' | '2' | '3' | '4' | '5' | '6' | '0') | null;
+  weekOfMonth?: ('1' | '2' | '3' | '4' | 'last') | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  /**
+   * Bij "om de week": de eerste keer.
+   */
+  validFrom?: string | null;
+  validUntil?: string | null;
+  month?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
+  year?: number | null;
+  /**
+   * Optioneel, overschrijft de automatische tekst. Bijv. "Iedere woensdagavond" of "Datum volgt".
+   */
+  scheduleNote?: string | null;
+  /**
+   * Bijv. "Grote zaal" of "Foyer".
+   */
+  room?: string | null;
+  /**
+   * Leeg = het dorpshuis zelf. Anders bijv. de naam van de vereniging.
+   */
+  organizer?: string | null;
+  admission: 'walkIn' | 'free' | 'register' | 'tickets' | 'club';
+  price?: number | null;
+  /**
+   * De link naar de Weeztix-shop van deze activiteit, bijv. https://shop.weeztix.com/…
+   */
+  ticketUrl?: string | null;
+  /**
+   * Bijv. de website van de vereniging of een aanmeldformulier.
+   */
+  externalUrl?: string | null;
+  /**
+   * Toont de activiteit in de jaaragenda op de homepage.
+   */
+  featured?: boolean | null;
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Comments submitted by visitors on blog posts
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1416,6 +1668,20 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  activities?: {
+    /**
+     * Allow clients to find activities.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create activities.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update activities.
+     */
+    update?: boolean | null;
+  };
   categories?: {
     /**
      * Allow clients to find categories.
@@ -1514,6 +1780,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'activities';
+        value: number | Activity;
       } | null)
     | ({
         relationTo: 'media';
@@ -1654,12 +1924,16 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               image?: T;
+              label?: T;
+              labelLink?: T;
               id?: T;
             };
         eyebrow?: T;
         heading?: T;
         introText?: T;
         socialProofText?: T;
+        showOpenStatus?: T;
+        openStatusText?: T;
         socialProofAvatars?:
           | T
           | {
@@ -1679,6 +1953,13 @@ export interface PagesSelect<T extends boolean = true> {
         uspBlock?: T | USPBlockSelect<T>;
         agendaBlock?: T | AgendaBlockSelect<T>;
         imageTextBlock?: T | ImageTextBlockSelect<T>;
+        activitiesToday?: T | ActivitiesTodayBlockSelect<T>;
+        activitiesUpcoming?: T | ActivitiesUpcomingBlockSelect<T>;
+        walkIn?: T | WalkInBlockSelect<T>;
+        activityCategories?: T | ActivityCategoriesBlockSelect<T>;
+        yearAgenda?: T | YearAgendaBlockSelect<T>;
+        infoBand?: T | InfoBandBlockSelect<T>;
+        venueNetwork?: T | VenueNetworkBlockSelect<T>;
       };
   meta?:
     | T
@@ -1882,6 +2163,103 @@ export interface ImageTextBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ActivitiesTodayBlock_select".
+ */
+export interface ActivitiesTodayBlockSelect<T extends boolean = true> {
+  heading?: T;
+  emptyText?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ActivitiesUpcomingBlock_select".
+ */
+export interface ActivitiesUpcomingBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  period?: T;
+  limit?: T;
+  category?: T;
+  onePerActivity?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "WalkInBlock_select".
+ */
+export interface WalkInBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  showOpeningHours?: T;
+  showAddress?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ActivityCategoriesBlock_select".
+ */
+export interface ActivityCategoriesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "YearAgendaBlock_select".
+ */
+export interface YearAgendaBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  year?: T;
+  source?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InfoBandBlock_select".
+ */
+export interface InfoBandBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  text?: T;
+  rows?:
+    | T
+    | {
+        label?: T;
+        items?: T;
+        id?: T;
+      };
+  tableHeadingLeft?: T;
+  tableHeadingRight?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VenueNetworkBlock_select".
+ */
+export interface VenueNetworkBlockSelect<T extends boolean = true> {
+  heading?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
@@ -1906,6 +2284,45 @@ export interface PostsSelect<T extends boolean = true> {
         id?: T;
         name?: T;
       };
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities_select".
+ */
+export interface ActivitiesSelect<T extends boolean = true> {
+  tenant?: T;
+  title?: T;
+  category?: T;
+  image?: T;
+  summary?: T;
+  description?: T;
+  labels?: T;
+  scheduleType?: T;
+  startsAt?: T;
+  endsAt?: T;
+  frequency?: T;
+  weekday?: T;
+  weekOfMonth?: T;
+  startTime?: T;
+  endTime?: T;
+  validFrom?: T;
+  validUntil?: T;
+  month?: T;
+  year?: T;
+  scheduleNote?: T;
+  room?: T;
+  organizer?: T;
+  admission?: T;
+  price?: T;
+  ticketUrl?: T;
+  externalUrl?: T;
+  featured?: T;
+  publishedAt?: T;
   slug?: T;
   slugLock?: T;
   updatedAt?: T;
@@ -2091,6 +2508,16 @@ export interface TenantsSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  openingHours?:
+    | T
+    | {
+        day?: T;
+        opens?: T;
+        closes?: T;
+        note?: T;
+        id?: T;
+      };
+  showInVenueNetwork?: T;
   allowPublicRead?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2420,6 +2847,13 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         update?: T;
       };
   vacancies?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  activities?:
     | T
     | {
         find?: T;

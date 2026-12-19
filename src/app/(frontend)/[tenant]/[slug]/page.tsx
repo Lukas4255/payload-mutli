@@ -80,7 +80,7 @@ export default async function Page({ params, searchParams }: Args) {
       <ScrollToBlock scrollTo={scrollTo} />
       <PayloadRedirects disableNotFound url={`/${pageSlug}`} />
       {draft && <LivePreviewListener />}
-      <RenderHero {...hero} />
+      <RenderHero {...hero} openingHours={tenantData?.openingHours} />
       <RenderBlocks blocks={layout} tenant={tenantData ?? undefined} />
     </article>
   )

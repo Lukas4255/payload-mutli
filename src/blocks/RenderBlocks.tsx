@@ -12,6 +12,13 @@ import { VacanciesBlockComponent } from '@/blocks/VacanciesBlock/Component'
 import { USPBlockComponent } from '@/blocks/USPBlock/Component'
 import { AgendaBlockComponent } from '@/blocks/AgendaBlock/Component'
 import { ImageTextBlockComponent } from '@/blocks/ImageTextBlock/Component'
+import { ActivitiesTodayComponent } from '@/blocks/Activities/Today'
+import { ActivitiesUpcomingComponent } from '@/blocks/Activities/Upcoming'
+import { WalkInComponent } from '@/blocks/Activities/WalkIn'
+import { ActivityCategoriesComponent } from '@/blocks/Activities/Categories'
+import { YearAgendaComponent } from '@/blocks/Activities/YearAgenda'
+import { InfoBandComponent } from '@/blocks/Activities/InfoBand'
+import { VenueNetworkComponent } from '@/blocks/Activities/VenueNetwork'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -23,6 +30,13 @@ const blockComponents = {
   uspBlock: USPBlockComponent,
   agendaBlock: AgendaBlockComponent,
   imageTextBlock: ImageTextBlockComponent,
+  activitiesToday: ActivitiesTodayComponent,
+  activitiesUpcoming: ActivitiesUpcomingComponent,
+  walkIn: WalkInComponent,
+  activityCategories: ActivityCategoriesComponent,
+  yearAgenda: YearAgendaComponent,
+  infoBand: InfoBandComponent,
+  venueNetwork: VenueNetworkComponent,
 }
 
 export const RenderBlocks: React.FC<{

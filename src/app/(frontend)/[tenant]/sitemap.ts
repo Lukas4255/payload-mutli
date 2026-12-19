@@ -87,6 +87,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   }
 
+  // Agenda and activities
+  const activitiesResult = await payload.find({
+    collection: 'activities',
+    draft: false,
+    limit: 1000,
+    pagination: false,
+    overrideAccess: true,
+    select: { slug: true, updatedAt: true },
+    where: { and: [tenantFilter, { _status: { equals: 'published' } }] },
+  })
+  entries.push({ url: `${baseUrl}/agenda`, changeFrequency: 'daily', priority: 0.9 })
+  for (const activity of activitiesResult.docs) {
+    if (!activity.slug) continue
+    entries.push({
+      url: `${baseUrl}/agenda/${activity.slug}`,
+      lastModified: new Date(activity.updatedAt),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    })
+  }
+
   // Vacancies
   for (const vacancy of vacanciesResult.docs) {
     if (!vacancy.slug) continue

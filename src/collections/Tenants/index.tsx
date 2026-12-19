@@ -167,6 +167,75 @@ export const Tenants: CollectionConfig = {
       ],
     },
     {
+      name: 'openingHours',
+      type: 'array',
+      label: 'Openingstijden',
+      labels: { singular: 'Openingstijd', plural: 'Openingstijden' },
+      maxRows: 21,
+      admin: {
+        initCollapsed: true,
+        description:
+          'Wanneer je zonder afspraak binnen kunt lopen. Gebruikt voor "Nu open" in de hero en het blok "Gewoon binnenlopen". Een dag zonder regel geldt als gesloten.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'day',
+              type: 'select',
+              label: 'Dag',
+              required: true,
+              options: [
+                { label: 'Maandag', value: '1' },
+                { label: 'Dinsdag', value: '2' },
+                { label: 'Woensdag', value: '3' },
+                { label: 'Donderdag', value: '4' },
+                { label: 'Vrijdag', value: '5' },
+                { label: 'Zaterdag', value: '6' },
+                { label: 'Zondag', value: '0' },
+              ],
+              admin: { width: '25%' },
+            },
+            {
+              name: 'opens',
+              type: 'text',
+              label: 'Open (uu:mm)',
+              admin: { width: '20%', placeholder: '09:00' },
+            },
+            {
+              name: 'closes',
+              type: 'text',
+              label: 'Dicht (uu:mm)',
+              admin: { width: '20%', placeholder: '17:00' },
+            },
+            {
+              name: 'note',
+              type: 'text',
+              label: 'Opmerking',
+              admin: {
+                width: '35%',
+                description: 'Optioneel, bijv. "Alleen bij activiteiten". Zonder tijden wordt alleen dit getoond.',
+              },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'showInVenueNetwork',
+      type: 'checkbox',
+      label: 'Toon in "Ook te beleven in de andere dorpshuizen"',
+      defaultValue: false,
+      access: {
+        update: ({ req: { user } }) => isSuperAdmin(user),
+      },
+      admin: {
+        position: 'sidebar',
+        description: 'Alleen super-admins. Zet dit aan voor de dorpshuizen die elkaar promoten.',
+      },
+    },
+    {
       name: 'allowPublicRead',
       type: 'checkbox',
       admin: {

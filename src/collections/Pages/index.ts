@@ -11,6 +11,7 @@ import { VacanciesBlock } from '../../blocks/VacanciesBlock/config'
 import { USPBlock } from '../../blocks/USPBlock/config'
 import { AgendaBlock } from '../../blocks/AgendaBlock/config'
 import { ImageTextBlock } from '../../blocks/ImageTextBlock/config'
+import { activityBlocks } from '../../blocks/Activities/config'
 import { hero } from '@/heros/config'
 import { slugField } from '@/fields/slug'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -82,7 +83,7 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock, VacanciesBlock, USPBlock, AgendaBlock, ImageTextBlock],
+              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock, VacanciesBlock, USPBlock, AgendaBlock, ImageTextBlock, ...activityBlocks],
               required: true,
             },
           ],

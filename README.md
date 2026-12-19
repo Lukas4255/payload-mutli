@@ -59,6 +59,7 @@ This boilerplate is a pre-configured, ready-to-deploy solution for Payload CMS a
 - **SEO**: Built-in SEO optimization tools
 - **Redirects**: Easy management of URL redirects
 - **Contact drawer**: The header's Contact button opens a per-tenant drawer with e-mail, phone, company details and optional departments (name, e-mail, photo or initials), managed under *Tenants → Contact information → Afdelingen*
+- **Activities & agenda**: Per-tenant activities with a public agenda (see below)
 - **PostgreSQL Support**: Configured for both local and production use
 - **MCP server**: `@payloadcms/plugin-mcp` exposes an MCP endpoint (see below)
 
@@ -66,7 +67,7 @@ This boilerplate is a pre-configured, ready-to-deploy solution for Payload CMS a
 
 The [MCP plugin](https://payloadcms.com/docs/plugins/mcp) serves an MCP endpoint at `POST /api/mcp` so AI clients (Claude, Cursor, VS Code, ...) can read and edit content.
 
-- Exposed: `pages`, `posts`, `vacancies` and `categories` (find/create/update), `media`, `comments`, `header` and `footer` (find/update), `tenants` (find). Deletes are never exposed. Configured in `src/plugins/index.ts`.
+- Exposed: `pages`, `posts`, `vacancies`, `activities` and `categories` (find/create/update), `media`, `comments`, `header` and `footer` (find/update), `tenants` (find). Deletes are never exposed. Configured in `src/plugins/index.ts`.
 - Keys are managed under **MCP → API Keys** in the admin panel, by super-admins only. Each key is tied to a user and only gets the capabilities ticked on that key. Requests run as that user, so normal access control and tenant scoping still apply; a key owned by a super-admin can reach every tenant.
 - An API key is never treated as a signed-in user outside `/api/mcp` (see `isUser` in `src/access/authenticated.ts`).
 
@@ -77,6 +78,17 @@ claude mcp add --transport http Payload https://<your-domain>/api/mcp --header "
 ```
 
 On staging, `STAGING_BASIC_AUTH_*` also protects `/api/mcp`, so MCP clients cannot reach it there unless Basic Auth is off.
+
+### Activities & Agenda
+
+Each dorpshuis (tenant) manages its activities under **Activiteiten** in the admin panel.
+
+- **Schedule types**: a single date (`once`), a repeating schedule (`recurring`: weekly, every other week, or the nth/last weekday of the month), only a month and year when the date is not fixed yet (`month`), or no date at all (`ongoing`). All dates and times are shown in Europe/Amsterdam time.
+- **Access**: vrije inloop, gratis, aanmelden, kaartjes or via a club. For `kaartjes` the *Weeztix-shoplink* field holds the ticket shop URL. The full Weeztix integration (shop widget and availability) is not built yet.
+- **Public pages**: `/agenda` lists what is on, with filters for period (`?periode=vandaag|week|maand|jaar`), category (`?categorie=<slug>`) and access (`?toegang=gratis|kaartjes`). `/agenda/<slug>` shows one activity with a ticket or sign-up button, the next dates, schema.org Event data and an `.ics` download at `/agenda/<slug>/ics`. Both are included in the sitemap.
+- **Homepage blocks**: *Vandaag in het dorpshuis*, *Binnenkort*, *Binnenlopen* (with opening hours and route), *Categorieën*, *Jaaragenda*, *Infoband* and *Andere dorpshuizen*.
+- **Opening hours and "Nu open"**: set per tenant under *Tenants → Openingstijden*. The High Impact hero can show the live open status and a label on each of its photos. *Tonen bij andere dorpshuizen* (super-admin only) decides which tenants appear in the *Andere dorpshuizen* block.
+- **Old Agenda blocks**: `corepack pnpm activities:import-agenda` lists the rows of the old hand-filled Agenda blocks that it would copy into Activities. Add `--apply` to create them as drafts for an editor to check and publish. The Agenda blocks themselves are left as they are.
 
 ### Railway Setup
 
@@ -103,7 +115,7 @@ or
 
 ### End-to-End Testing
 
-The Playwright suite boots a fresh PostgreSQL container, builds the app from scratch, creates the first admin user (with the `super-admin` role) through the onboarding UI, seeds the demo content via `POST /next/seed`, checks the seeded posts on the public site, submits a visitor comment through the public comments API, approves it in the admin UI, and verifies it is only publicly readable after approval.
+The Playwright suite boots a fresh PostgreSQL container, builds the app from scratch, creates the first admin user (with the `super-admin` role) through the onboarding UI, seeds the demo content via `POST /next/seed`, checks the seeded posts on the public site, checks the seeded activities on `/agenda`, their detail and `.ics` routes and the homepage activity blocks, submits a visitor comment through the public comments API, approves it in the admin UI, and verifies it is only publicly readable after approval.
 
 The seed is tenant-scoped: it creates (or reuses) a `demo` tenant whose domain is the host the seed is triggered on (`127.0.0.1` in e2e), and only clears and recreates that tenant's content. Categories are shared and reused by title. It refuses to run on a host that belongs to another tenant, and `/next/seed` is restricted to super-admins.
 

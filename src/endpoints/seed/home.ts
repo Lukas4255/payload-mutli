@@ -528,6 +528,42 @@ export const home: RequiredDataFromCollectionSlug<'pages'> = {
         newTab: false,
       },
     },
+    {
+      blockType: 'activitiesToday',
+      heading: 'In het dorpshuis',
+      emptyText: 'Vandaag geen activiteiten, maar je bent welkom voor een kop koffie.',
+    },
+    {
+      blockType: 'activitiesUpcoming',
+      eyebrow: 'Deze week',
+      heading: 'Volop te beleven',
+      period: 'twoWeeks',
+      limit: 8,
+      onePerActivity: true,
+    },
+    {
+      blockType: 'walkIn',
+      eyebrow: 'Gewoon binnenlopen',
+      heading: 'Geen plannen? Ook welkom.',
+      text: 'Je hoeft nergens voor te komen. Schuif aan voor een kop koffie, lees de krant of doe een potje kaarten.',
+      items: [
+        { icon: 'fa-solid fa-mug-hot', title: 'Koffie & thee', text: 'Altijd welkom tijdens openingstijden' },
+        { icon: 'fa-solid fa-dice', title: 'Spellenkast', text: 'Pak een bordspel of kaartspel' },
+      ],
+      showOpeningHours: true,
+      showAddress: true,
+    },
+    {
+      blockType: 'activityCategories',
+      eyebrow: 'Het hele jaar door',
+      heading: 'Elke week iets te doen',
+    },
+    {
+      blockType: 'yearAgenda',
+      eyebrow: 'Op de agenda',
+      text: 'Elke maand iets bijzonders.',
+      source: 'featured',
+    },
   ],
   meta: {
     description: 'An open-source website built with Payload and Next.js.',

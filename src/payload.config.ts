@@ -14,6 +14,7 @@ import { Posts } from './collections/Posts'
 import { Users } from './collections/Users'
 import { Tenants } from './collections/Tenants'
 import { Vacancies } from './collections/Vacancies'
+import { Activities } from './collections/Activities'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
@@ -72,7 +73,7 @@ export default buildConfig({
         '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Comments, Tenants, Vacancies, Header, Footer],
+  collections: [Pages, Posts, Activities, Media, Categories, Users, Comments, Tenants, Vacancies, Header, Footer],
   cors: [getServerSideURL()].filter(Boolean),
   plugins: [
     ...plugins,
