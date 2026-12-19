@@ -77,7 +77,7 @@ Connect Claude Code (the key is shown once when you create it):
 claude mcp add --transport http Payload https://<your-domain>/api/mcp --header "Authorization: Bearer <API_KEY>"
 ```
 
-On staging, `STAGING_BASIC_AUTH_*` also protects `/api/mcp`, so MCP clients cannot reach it there unless Basic Auth is off.
+When `STAGING_BASIC_AUTH_*` is set, Basic Auth also protects `/api/mcp`, so MCP clients cannot reach it unless Basic Auth is off.
 
 ### Activities & Agenda
 
@@ -113,9 +113,23 @@ or
 6. Build the project: `pnpm build` or `npm run build`
 7. Start the server: `pnpm start` or `npm run start`
 
+### Testing Locally With Production Data
+
+There is no separate staging environment: changes are tested locally before a human merges `staging` into `master`.
+
+**Viewing a tenant locally.** `localhost` is not a tenant's domain, so choose one with `?tenant=<slug>`, for example `http://localhost:3000/?tenant=dorpshuisvlechtwerk`. The choice is kept in a cookie while you click around; `?tenant=` (empty) clears it. This needs `TENANT_SLUG_OVERRIDE_ENABLED=true` in `.env`. Never set it in production. If `STAGING_PREVIEW_SECRET` is set, also pass `&secret=<value>` when choosing.
+
+**Copying production.** `corepack pnpm db:copy-production -- --yes` replaces your local database with a copy of production, then runs this checkout's migrations on it, so new migrations are tested against real content before they reach production. Production is only read from.
+
+- Set `PRODUCTION_DATABASE_URL` in `.env` to the public URL of the production database (Railway → Postgres → Variables → `DATABASE_PUBLIC_URL`). Keep it out of git.
+- `DATABASE_URI` is the database that is replaced. The script refuses anything that is not on `localhost`.
+- With `PRODUCTION_MEDIA_URL` (e.g. `https://dorpshuisvlechtwerk.nl`) it also downloads uploaded files that are missing from `public/media`.
+- It needs the PostgreSQL client tools (`pg_dump`, `pg_restore`, `psql`) of at least the production server's version. It finds them on `PATH`, in `PG_BIN`, or in `C:\Program Files\PostgreSQL\<version>\bin` on Windows.
+- Without `--yes` it only shows what it would replace. `--skip-migrate` and `--skip-media` skip those steps.
+
 ### End-to-End Testing
 
-The Playwright suite boots a fresh PostgreSQL container, builds the app from scratch, creates the first admin user (with the `super-admin` role) through the onboarding UI, seeds the demo content via `POST /next/seed`, checks the seeded posts on the public site, checks the seeded activities on `/agenda`, their detail and `.ics` routes and the homepage activity blocks, submits a visitor comment through the public comments API, approves it in the admin UI, and verifies it is only publicly readable after approval.
+The Playwright suite boots a fresh PostgreSQL container, builds the app from scratch, creates the first admin user (with the `super-admin` role) through the onboarding UI, seeds the demo content via `POST /next/seed`, checks the seeded posts on the public site, checks the seeded activities on `/agenda`, their detail and `.ics` routes and the homepage activity blocks, checks that a tenant chosen with `?tenant=` sticks while browsing, submits a visitor comment through the public comments API, approves it in the admin UI, and verifies it is only publicly readable after approval.
 
 The seed is tenant-scoped: it creates (or reuses) a `demo` tenant whose domain is the host the seed is triggered on (`127.0.0.1` in e2e), and only clears and recreates that tenant's content. Categories are shared and reused by title. It refuses to run on a host that belongs to another tenant, and `/next/seed` is restricted to super-admins.
 

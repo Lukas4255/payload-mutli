@@ -425,3 +425,49 @@ test('redirects www hosts to their apex domain', async ({ request }) => {
   expect(response.status()).toBe(308)
   expect(response.headers()['location']).toBe('https://example-tenant.nl/posts?page=2')
 })
+
+// Locally a tenant is chosen with ?tenant=<slug> (TENANT_SLUG_OVERRIDE_ENABLED=true in e2e). The
+// choice must stick while clicking around, beat the demo tenant that owns this host, and clear
+// again with an empty ?tenant=.
+test('remembers a tenant chosen with ?tenant= while browsing', async ({ browser, request }) => {
+  const login = await request.post('/api/users/login', {
+    data: { email: adminEmail, password: adminPassword },
+  })
+  expect(login.ok(), await login.text()).toBeTruthy()
+  const headers = { Authorization: `JWT ${(await login.json()).token}` }
+
+  const existing = await request.get('/api/tenants', {
+    headers,
+    params: { depth: '0', limit: '1', 'where[slug][equals]': 'playwright-other' },
+  })
+  if (!(await existing.json()).docs.length) {
+    const created = await request.post('/api/tenants', {
+      headers,
+      data: { name: 'Playwright Other', slug: 'playwright-other', domain: 'other.example.test' },
+    })
+    expect(created.status(), await created.text()).toBe(201)
+  }
+
+  const publicContext = await browser.newContext()
+  const publicPage = await publicContext.newPage()
+  const intro = publicPage.getByText(/^Alles wat er in .* gebeurt\./)
+
+  await publicPage.goto('/agenda?tenant=playwright-other')
+  await expect(intro).toContainText('Playwright Other')
+
+  // Following a link drops the query string; the cookie keeps the choice
+  await publicPage.getByRole('link', { name: 'Komende maand' }).click()
+  await expect(publicPage).toHaveURL(/periode=maand/)
+  await expect(intro).toContainText('Playwright Other')
+
+  // The demo tenant's activities are not shown under another tenant
+  const foreign = await publicPage.goto('/agenda/kienavond')
+  expect(foreign?.status()).toBe(404)
+
+  await publicPage.goto('/agenda?tenant=')
+  await expect(intro).toContainText('Demo')
+  await publicPage.goto('/agenda/kienavond')
+  await expect(publicPage.getByRole('heading', { level: 1, name: 'Kienavond' })).toBeVisible()
+
+  await publicContext.close()
+})

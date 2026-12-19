@@ -23,6 +23,7 @@ This file defines the working rules for automated agents in this repository.
 
 - Never push directly to `master`.
 - Push agent work to `staging` only.
+- `staging` is a branch, not a hosted environment: there is no staging deployment. Changes are verified locally.
 - A human is responsible for merging to `master`.
 - If asked to publish work, prefer `staging` unless the human explicitly instructs otherwise.
 - Do not rewrite `master` history.
@@ -34,6 +35,7 @@ This file defines the working rules for automated agents in this repository.
 - Use `corepack pnpm test:e2e` as the default verification command for those changes.
 - If the task affects the visible browser flow and manual inspection is useful, use `corepack pnpm test:e2e:headed` or `corepack pnpm test:e2e:manual`.
 - Do not claim success without stating what was actually run.
+- For schema or migration changes, ask the human to check them against a local copy of production (`corepack pnpm db:copy-production -- --yes`) before merging. Agents never point scripts or tests at production.
 
 ## E2E And App Workflow Rules
 

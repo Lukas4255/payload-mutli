@@ -7,6 +7,7 @@
   "scripts": {
     "build": "payload generate:importmap && payload migrate && cross-env NODE_OPTIONS=--no-deprecation next build",
     "deps:native": "corepack pnpm rebuild sharp esbuild",
+    "db:copy-production": "node scripts/db-copy-production.mjs",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && pnpm build && pnpm start",
     "e2e:install": "corepack pnpm install && corepack pnpm deps:native && corepack pnpm exec playwright install chromium",
