@@ -183,7 +183,7 @@ test('shows activities in the agenda, on their own page and on the homepage', as
   const publicPage = await publicContext.newPage()
 
   await publicPage.goto('/agenda')
-  await expect(publicPage.getByRole('heading', { name: 'Wat is er te doen?' })).toBeVisible()
+  await expect(publicPage.getByRole('heading', { level: 1, name: /^Agenda / })).toBeAttached()
   const list = publicPage.getByTestId('agenda-list')
   await expect(list.getByRole('link', { name: /Kienavond/ })).toBeVisible()
   await expect(list.getByRole('link', { name: /Spelletjesmiddag/ }).first()).toBeVisible()
@@ -345,7 +345,7 @@ test('remembers a tenant chosen with ?tenant= while browsing', async ({ browser,
 
   const publicContext = await browser.newContext()
   const publicPage = await publicContext.newPage()
-  const intro = publicPage.getByText(/^Alles wat er in .* gebeurt\./)
+  const intro = publicPage.getByRole('heading', { level: 1, name: /^Agenda / })
 
   await publicPage.goto('/agenda?tenant=playwright-other')
   await expect(intro).toContainText('Playwright Other')

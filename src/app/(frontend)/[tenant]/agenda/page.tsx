@@ -139,18 +139,10 @@ export default async function AgendaPage({ params, searchParams }: Args) {
   return (
     <article className="pb-24 pt-8">
       <PageClient />
-      <div className="container flex flex-col gap-5">
-        <p className="flex items-center gap-2 font-semibold text-primary">
-          <span aria-hidden>•</span>Agenda
-        </p>
-        <h1 className="text-5xl leading-none md:text-6xl">Wat is er te doen?</h1>
-        <p className="max-w-2xl text-lg text-foreground/85">
-          Alles wat er in {tenant.name} gebeurt. Kijk wat je leuk vindt, of loop gewoon binnen: de
-          koffie staat klaar.
-        </p>
-      </div>
+      {/* No visible heading: the activities start at the top. The heading stays for screen readers and search engines. */}
+      <h1 className="sr-only">Agenda {tenant.name}</h1>
 
-      <div className="container mt-8 grid gap-8 lg:grid-cols-[19rem_1fr] lg:items-start lg:gap-10">
+      <div className="container grid gap-8 lg:grid-cols-[19rem_1fr] lg:items-start lg:gap-10">
         <aside className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:rounded-3xl">
           <nav
             aria-label="Filter de agenda"
