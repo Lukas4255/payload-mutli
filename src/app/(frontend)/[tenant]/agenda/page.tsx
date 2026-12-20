@@ -22,6 +22,7 @@ import {
 } from '@/utilities/activities/schedule'
 import { cn } from '@/utilities/cn'
 import { fetchTenantByDomain } from '@/utilities/fetchTenantByDomain'
+import { FilterToggle } from './FilterToggle'
 import PageClient from './page.client'
 
 export const dynamic = 'force-dynamic'
@@ -147,163 +148,172 @@ export default async function AgendaPage({ params, searchParams }: Args) {
           Alles wat er in {tenant.name} gebeurt. Kijk wat je leuk vindt, of loop gewoon binnen: de
           koffie staat klaar.
         </p>
-
-        <nav
-          aria-label="Filter de agenda"
-          className="mt-3 flex flex-col gap-4 rounded-3xl bg-white p-4 sm:p-6"
-          data-testid="agenda-filters"
-        >
-          <FilterGroup label="Wanneer">
-            <ul className="grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.06] p-1 sm:flex">
-              {PERIODS.map((p) => (
-                <li key={p.value} className="sm:flex-1">
-                  <a
-                    href={filterHref(filters, { periode: p.value })}
-                    aria-current={periode === p.value ? 'page' : undefined}
-                    className={cn(
-                      'flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-4 font-semibold transition-colors',
-                      periode === p.value
-                        ? 'bg-foreground text-white shadow-sm'
-                        : 'text-foreground/80 hover:bg-white hover:text-foreground',
-                    )}
-                  >
-                    {p.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </FilterGroup>
-
-          <FilterGroup label="Wat">
-            <ChipList>
-              {ACTIVITY_CATEGORIES.map((c) => (
-                <li key={c.value} className="shrink-0">
-                  <FilterChip
-                    href={filterHref(filters, {
-                      categorie: category?.value === c.value ? undefined : c.slug,
-                    })}
-                    active={category?.value === c.value}
-                    icon={c.icon}
-                  >
-                    {c.label}
-                  </FilterChip>
-                </li>
-              ))}
-            </ChipList>
-          </FilterGroup>
-          <FilterGroup label="Toegang">
-            <ChipList>
-              {ADMISSION_FILTERS.map((a) => (
-                <li key={a.value} className="shrink-0">
-                  <FilterChip
-                    href={filterHref(filters, {
-                      toegang: toegang === a.value ? undefined : a.value,
-                    })}
-                    active={toegang === a.value}
-                    icon={a.icon}
-                  >
-                    {a.label}
-                  </FilterChip>
-                </li>
-              ))}
-            </ChipList>
-          </FilterGroup>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-foreground/10 pt-4">
-            <p className="font-semibold" aria-live="polite">
-              {resultCount === 1 ? '1 activiteit' : `${resultCount} activiteiten`}
-              <span className="font-normal text-foreground/70"> {PERIOD_PHRASES[periode]}</span>
-            </p>
-            {hasChoice && (
-              <a
-                href={filterHref(filters, { categorie: undefined, toegang: undefined })}
-                className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                <i className="fa-solid fa-xmark" aria-hidden />
-                Wis filters
-              </a>
-            )}
-          </div>
-        </nav>
       </div>
 
-      <div className="container mt-10 flex flex-col gap-10" data-testid="agenda-list">
-        {days.map((day) => (
-          <section
-            key={day.date}
-            className="flex flex-col gap-3"
-            aria-labelledby={`dag-${day.date}`}
+      <div className="container mt-8 grid gap-8 lg:grid-cols-[19rem_1fr] lg:items-start lg:gap-10">
+        <aside className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:rounded-3xl">
+          <nav
+            aria-label="Filter de agenda"
+            className="flex flex-col gap-4 rounded-3xl bg-white p-4 sm:p-5"
+            data-testid="agenda-filters"
           >
-            <h2 id={`dag-${day.date}`} className="flex items-baseline gap-3 text-2xl font-semibold">
-              {day.label}
-              {day.sub && (
-                <span className="font-sans text-base font-semibold text-foreground/70">
-                  {day.sub}
-                </span>
-              )}
-            </h2>
-            <ul className="overflow-hidden rounded-3xl bg-white">
-              {day.items.map(({ activity, occurrence }) => (
-                <li
-                  key={`${activity.id}-${occurrence.date}`}
-                  className="border-t border-foreground/10 first:border-t-0"
+            <FilterGroup label="Wanneer">
+              <ul className="grid grid-cols-2 gap-1 rounded-2xl bg-foreground/[0.06] p-1 sm:grid-cols-4 lg:grid-cols-2">
+                {PERIODS.map((p) => (
+                  <li key={p.value}>
+                    <a
+                      href={filterHref(filters, { periode: p.value })}
+                      aria-current={periode === p.value ? 'page' : undefined}
+                      className={cn(
+                        'flex min-h-11 items-center justify-center whitespace-nowrap rounded-xl px-3 font-semibold transition-colors lg:px-2 lg:text-[0.95rem]',
+                        periode === p.value
+                          ? 'bg-foreground text-white shadow-sm'
+                          : 'text-foreground/80 hover:bg-white hover:text-foreground',
+                      )}
+                    >
+                      {p.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </FilterGroup>
+
+            <FilterToggle activeCount={(category ? 1 : 0) + (toegang ? 1 : 0)}>
+              <FilterGroup label="Wat">
+                <ChipList>
+                  {ACTIVITY_CATEGORIES.map((c) => (
+                    <li key={c.value} className="shrink-0">
+                      <FilterChip
+                        href={filterHref(filters, {
+                          categorie: category?.value === c.value ? undefined : c.slug,
+                        })}
+                        active={category?.value === c.value}
+                        icon={c.icon}
+                      >
+                        {c.label}
+                      </FilterChip>
+                    </li>
+                  ))}
+                </ChipList>
+              </FilterGroup>
+              <FilterGroup label="Toegang">
+                <ChipList>
+                  {ADMISSION_FILTERS.map((a) => (
+                    <li key={a.value} className="shrink-0">
+                      <FilterChip
+                        href={filterHref(filters, {
+                          toegang: toegang === a.value ? undefined : a.value,
+                        })}
+                        active={toegang === a.value}
+                        icon={a.icon}
+                      >
+                        {a.label}
+                      </FilterChip>
+                    </li>
+                  ))}
+                </ChipList>
+              </FilterGroup>
+            </FilterToggle>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-foreground/10 pt-4">
+              <p className="font-semibold" aria-live="polite">
+                {resultCount === 1 ? '1 activiteit' : `${resultCount} activiteiten`}
+                <span className="font-normal text-foreground/70"> {PERIOD_PHRASES[periode]}</span>
+              </p>
+              {hasChoice && (
+                <a
+                  href={filterHref(filters, { categorie: undefined, toegang: undefined })}
+                  className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
                 >
-                  <AgendaRow
-                    activity={activity}
-                    time={
-                      occurrence.startTime
-                        ? formatTimeRange(occurrence.startTime, occurrence.endTime)
-                        : 'Hele dag'
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+                  <i className="fa-solid fa-xmark" aria-hidden />
+                  Wis filters
+                </a>
+              )}
+            </div>
+          </nav>
+        </aside>
 
-        {monthOnly.length > 0 && (
-          <section className="flex flex-col gap-3" aria-labelledby="later">
-            <h2 id="later" className="text-2xl font-semibold">
-              Later dit jaar{' '}
-              <span className="font-sans text-base font-semibold text-foreground/70">
-                datum volgt
-              </span>
-            </h2>
-            <ul className="overflow-hidden rounded-3xl bg-white">
-              {monthOnly.map((activity) => (
-                <li key={activity.id} className="border-t border-foreground/10 first:border-t-0">
-                  <AgendaRow activity={activity} time={MONTHS[Number(activity.month) - 1]} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <div className="flex min-w-0 flex-col gap-10" data-testid="agenda-list">
+          {days.map((day) => (
+            <section
+              key={day.date}
+              className="flex flex-col gap-3"
+              aria-labelledby={`dag-${day.date}`}
+            >
+              <h2
+                id={`dag-${day.date}`}
+                className="flex items-baseline gap-3 text-2xl font-semibold"
+              >
+                {day.label}
+                {day.sub && (
+                  <span className="font-sans text-base font-semibold text-foreground/70">
+                    {day.sub}
+                  </span>
+                )}
+              </h2>
+              <ul className="overflow-hidden rounded-3xl bg-white">
+                {day.items.map(({ activity, occurrence }) => (
+                  <li
+                    key={`${activity.id}-${occurrence.date}`}
+                    className="border-t border-foreground/10 first:border-t-0"
+                  >
+                    <AgendaRow
+                      activity={activity}
+                      time={
+                        occurrence.startTime
+                          ? formatTimeRange(occurrence.startTime, occurrence.endTime)
+                          : 'Hele dag'
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
 
-        {regular.length > 0 && (
-          <section className="flex flex-col gap-3" aria-labelledby="vast">
-            <h2 id="vast" className="text-2xl font-semibold">
-              Vaste activiteiten
-            </h2>
-            <ul className="overflow-hidden rounded-3xl bg-white">
-              {regular.map((activity) => (
-                <li key={activity.id} className="border-t border-foreground/10 first:border-t-0">
-                  <AgendaRow activity={activity} time={describeSchedule(activity)} wideTime />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+          {monthOnly.length > 0 && (
+            <section className="flex flex-col gap-3" aria-labelledby="later">
+              <h2 id="later" className="text-2xl font-semibold">
+                Later dit jaar{' '}
+                <span className="font-sans text-base font-semibold text-foreground/70">
+                  datum volgt
+                </span>
+              </h2>
+              <ul className="overflow-hidden rounded-3xl bg-white">
+                {monthOnly.map((activity) => (
+                  <li key={activity.id} className="border-t border-foreground/10 first:border-t-0">
+                    <AgendaRow activity={activity} time={MONTHS[Number(activity.month) - 1]} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        {nothing && (
-          <p className="rounded-3xl bg-white p-6 text-lg">
-            Geen activiteiten gevonden met deze keuze.{' '}
-            <a href="/agenda" className="underline">
-              Toon alles
-            </a>{' '}
-            of loop gewoon binnen voor een kop koffie.
-          </p>
-        )}
+          {regular.length > 0 && (
+            <section className="flex flex-col gap-3" aria-labelledby="vast">
+              <h2 id="vast" className="text-2xl font-semibold">
+                Vaste activiteiten
+              </h2>
+              <ul className="overflow-hidden rounded-3xl bg-white">
+                {regular.map((activity) => (
+                  <li key={activity.id} className="border-t border-foreground/10 first:border-t-0">
+                    <AgendaRow activity={activity} time={describeSchedule(activity)} wideTime />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {nothing && (
+            <p className="rounded-3xl bg-white p-6 text-lg">
+              Geen activiteiten gevonden met deze keuze.{' '}
+              <a href="/agenda" className="underline">
+                Toon alles
+              </a>{' '}
+              of loop gewoon binnen voor een kop koffie.
+            </p>
+          )}
+        </div>
       </div>
     </article>
   )
@@ -320,7 +330,7 @@ const FilterGroup: React.FC<{ label: string; children: React.ReactNode }> = ({
   label,
   children,
 }) => (
-  <div className="grid min-w-0 gap-2 md:grid-cols-[7rem_1fr] md:items-center md:gap-4">
+  <div className="flex min-w-0 flex-col gap-2">
     <span className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
       {label}
     </span>
@@ -328,11 +338,8 @@ const FilterGroup: React.FC<{ label: string; children: React.ReactNode }> = ({
   </div>
 )
 
-// One scrollable row on small screens, wrapping on larger ones, so the panel stays short on a phone.
 const ChipList: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
-    {children}
-  </ul>
+  <ul className="flex flex-wrap gap-2">{children}</ul>
 )
 
 const FilterChip: React.FC<{
@@ -371,8 +378,8 @@ const AgendaRow: React.FC<{ activity: Activity; time: string; wideTime?: boolean
   >
     <span
       className={cn(
-        'font-heading text-lg font-semibold sm:text-xl',
-        wideTime ? 'sm:w-56' : 'sm:w-32',
+        'font-heading font-semibold',
+        wideTime ? 'text-lg sm:w-64' : 'text-lg sm:w-32 sm:text-xl',
       )}
     >
       {time}
